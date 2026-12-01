@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build / caches
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+src/generated/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
