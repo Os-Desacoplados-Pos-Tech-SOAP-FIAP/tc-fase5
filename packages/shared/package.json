@@ -1,0 +1,30 @@
+{
+  "name": "@fiapx/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "echo \"no tests yet (fase 2)\""
+  },
+  "devDependencies": {
+    "@fiapx/eslint-config": "workspace:*",
+    "@fiapx/tsconfig": "workspace:*",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.16.0",
+    "typescript": "~6.0.3"
+  }
+}

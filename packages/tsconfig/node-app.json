@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "FIAP X Node app",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "declaration": false
+  }
+}
