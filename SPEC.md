@@ -600,7 +600,7 @@ Multi-stage: `prune` (`npx turbo prune <app> --docker`, que gera um subconjunto 
 | notification-service | build | — | `NOTIFIER_DRIVER=smtp` |
 | postgres | postgres:16-alpine | 5432 | volume `pgdata`, `init.sql` |
 | redis | redis:7-alpine | 6379 | |
-| localstack | localstack/localstack | 4566 | `SERVICES=s3,sqs,sns,ses`; `init-aws.sh` em `ready.d`; volume para persistência |
+| localstack | localstack/localstack | 4566 | `SERVICES=s3,sqs,sns,ses`; `LOCALSTACK_AUTH_TOKEN` obrigatório (desde a 2026.03; plano Hobby gratuito — ADR 0005); `init-aws.sh` em `ready.d`; healthcheck só passa após o init (`/_localstack/init/ready`); volume para persistência |
 | mailpit | axllent/mailpit | 8025, 1025 | |
 | prometheus | prom/prometheus | 9090 | |
 | grafana | grafana/grafana | 3000 | dashboard provisionado |
@@ -661,7 +661,7 @@ Autenticação na AWS **sem chaves fixas**: GitHub OIDC → `aws-actions/configu
 
 ### 13.1 `ci.yml` — em `pull_request` e `push` para qualquer branch
 
-1. `actions/checkout` + `actions/setup-node` (`cache: npm`).
+1. `actions/checkout` + `actions/setup-node` (`cache: npm`). Secret `LOCALSTACK_AUTH_TOKEN` exposto como env nos jobs que sobem o LocalStack (Testcontainers e e2e).
 2. `npm ci`.
 3. `npx turbo run lint typecheck` (com cache do turbo).
 4. `npx turbo run test:unit -- --coverage`.
@@ -728,6 +728,7 @@ Autenticação na AWS **sem chaves fixas**: GitHub OIDC → `aws-actions/configu
 | `REDIS_URL` | auth, video | `redis://redis:6379` |
 | `AWS_REGION` | video, worker, notification | `us-east-1` |
 | `AWS_ENDPOINT_URL` | idem (**só local**) | `http://localstack:4566` |
+| `LOCALSTACK_AUTH_TOKEN` | container do LocalStack (**só local/CI**, nunca commitado) | `ls-…` |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | idem (**só local**, valor `test`) | na AWS vêm da task role |
 | `SNS_TOPIC_ARN` | video, worker | `arn:aws:sns:us-east-1:000000000000:fiapx-video-events` |
 | `SQS_VIDEO_PROCESSING_URL` | worker | `http://localstack:4566/000000000000/fiapx-video-processing` |

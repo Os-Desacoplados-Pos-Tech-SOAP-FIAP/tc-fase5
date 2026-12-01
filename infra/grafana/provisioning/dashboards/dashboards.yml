@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: fiapx
+    folder: FIAP X
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      # O dashboard fiapx.json entra na Fase 8.
+      path: /etc/grafana/provisioning/dashboards

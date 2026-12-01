@@ -21,7 +21,8 @@
     "test:integration": "turbo run test:integration",
     "test:e2e": "echo \"e2e tests not implemented yet (fase 12)\"",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "infra:smoke": "bash infra/localstack/smoke-test.sh"
   },
   "devDependencies": {
     "@fiapx/eslint-config": "*",
