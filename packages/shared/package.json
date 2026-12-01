@@ -21,8 +21,8 @@
     "test": "echo \"no tests yet (fase 2)\""
   },
   "devDependencies": {
-    "@fiapx/eslint-config": "workspace:*",
-    "@fiapx/tsconfig": "workspace:*",
+    "@fiapx/eslint-config": "*",
+    "@fiapx/tsconfig": "*",
     "@types/node": "^22.0.0",
     "eslint": "^10.16.0",
     "typescript": "~6.0.3"

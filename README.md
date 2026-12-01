@@ -5,7 +5,7 @@ Hackathon SOAT Fase 5. O usuário autenticado envia vídeos, acompanha o status 
 ## Stack
 
 - Node.js 22 + TypeScript (strict) + Express 5
-- Monorepo com **pnpm workspaces** + **Turborepo**
+- Monorepo com **npm workspaces** + **Turborepo**
 - PostgreSQL (Prisma), Redis, Amazon SNS + SQS, S3 e SES (LocalStack em ambiente local)
 - AWS: API Gateway → VPC Link → ALB interno → ECS Fargate, com toda a infra em Terraform
 - Qualidade: ESLint (flat config), Prettier, Vitest
@@ -25,19 +25,19 @@ docs/                    # arquitetura, ADRs, OpenAPI
 ## Pré-requisitos
 
 - Node.js 22 (`.nvmrc`)
-- pnpm via corepack: `corepack enable` (a versão é fixada no campo `packageManager` do `package.json`)
+- npm 10+ (vem com o Node 22)
 
 ## Comandos
 
-| Comando             | O que faz                                    |
-| ------------------- | -------------------------------------------- |
-| `pnpm install`      | Instala as dependências de todo o monorepo   |
-| `pnpm lint`         | ESLint em todos os pacotes (via turbo)       |
-| `pnpm typecheck`    | `tsc --noEmit` em todos os pacotes           |
-| `pnpm build`        | Build de todos os pacotes                    |
-| `pnpm test`         | Testes de todos os pacotes                   |
-| `pnpm format`       | Formata o código com o Prettier              |
-| `pnpm format:check` | Confere a formatação sem alterar os arquivos |
+| Comando                | O que faz                                    |
+| ---------------------- | -------------------------------------------- |
+| `npm install`          | Instala as dependências de todo o monorepo   |
+| `npm run lint`         | ESLint em todos os pacotes (via turbo)       |
+| `npm run typecheck`    | `tsc --noEmit` em todos os pacotes           |
+| `npm run build`        | Build de todos os pacotes                    |
+| `npm run test`         | Testes de todos os pacotes                   |
+| `npm run format`       | Formata o código com o Prettier              |
+| `npm run format:check` | Confere a formatação sem alterar os arquivos |
 
 ## Roadmap (SPEC §17)
 

@@ -102,7 +102,7 @@ Bibliotecas:
 | Concorrência no consumer | `p-limit` |
 | Testes | Vitest + Supertest + Testcontainers (`@testcontainers/postgresql`, `@testcontainers/localstack`) |
 | Qualidade | ESLint (flat config) + Prettier + `tsc --noEmit` |
-| Monorepo | **pnpm workspaces** + Turborepo |
+| Monorepo | **npm workspaces** + Turborepo |
 | Docs de API | OpenAPI 3 (`docs/openapi.yaml`) servido com `swagger-ui-express` em `/docs` |
 
 ---
@@ -570,9 +570,9 @@ fiapx-video-processor/
 ├── docker-compose.yml             # stack completa local
 ├── docker-compose.override.yml    # dev: hot reload, portas extras
 ├── .env.example
-├── pnpm-workspace.yaml
+├── package-lock.json
 ├── turbo.json
-├── package.json                   # scripts raiz: dev, build, lint, typecheck, test, test:e2e
+├── package.json                   # workspaces (npm) + scripts raiz: dev, build, lint, typecheck, test, test:e2e
 ├── Makefile                       # make up, make down, make logs, make scale N=3, make tf-plan, make tf-apply
 └── README.md
 ```
@@ -587,7 +587,7 @@ Prisma em monorepo: cada app gera seu client em local próprio (`generator clien
 
 ### 11.1 Dockerfile (padrão para cada app)
 
-Multi-stage: `deps` (pnpm fetch/install com `--filter <app>...`) → `build` (`turbo run build --filter=<app>`, `prisma generate`) → `runtime` (`node:22-alpine`, usuário não-root, só `dist` + `node_modules` de produção + `prisma`, `HEALTHCHECK`). Usar `pnpm deploy --filter <app> --prod /out` para gerar a pasta enxuta. Contexto de build = raiz do monorepo. Imagens `linux/amd64` (ou `arm64` se usar Graviton no Fargate — escolher um e manter).
+Multi-stage: `prune` (`npx turbo prune <app> --docker`, que gera um subconjunto do monorepo só com o app, suas dependências internas e um `package-lock.json` reduzido) → `deps` (`npm ci` sobre o resultado do prune) → `build` (`npx turbo run build --filter=<app>`, `prisma generate`) → `runtime` (`node:22-alpine`, usuário não-root, só `dist` + `node_modules` de produção (`npm ci --omit=dev`) + `prisma`, `HEALTHCHECK`). Contexto de build = raiz do monorepo. Imagens `linux/amd64` (ou `arm64` se usar Graviton no Fargate — escolher um e manter).
 
 ### 11.2 docker-compose.yml (local)
 
@@ -661,14 +661,14 @@ Autenticação na AWS **sem chaves fixas**: GitHub OIDC → `aws-actions/configu
 
 ### 13.1 `ci.yml` — em `pull_request` e `push` para qualquer branch
 
-1. `actions/checkout` + `pnpm/action-setup` + `actions/setup-node` (cache pnpm).
-2. `pnpm install --frozen-lockfile`.
-3. `pnpm turbo run lint typecheck` (com cache do turbo).
-4. `pnpm turbo run test:unit -- --coverage`.
-5. `pnpm turbo run test:integration` (runner `ubuntu-latest` tem Docker → Testcontainers com LocalStack funciona).
+1. `actions/checkout` + `actions/setup-node` (`cache: npm`).
+2. `npm ci`.
+3. `npx turbo run lint typecheck` (com cache do turbo).
+4. `npx turbo run test:unit -- --coverage`.
+5. `npx turbo run test:integration` (runner `ubuntu-latest` tem Docker → Testcontainers com LocalStack funciona).
 6. Upload dos relatórios de cobertura como artifact.
 7. Job `docker-build` (matrix com os 4 apps): `docker/build-push-action` com `push: false` para validar Dockerfiles.
-8. (Opcional) job `e2e`: `docker compose up -d --wait` + `pnpm test:e2e`.
+8. (Opcional) job `e2e`: `docker compose up -d --wait` + `npm run test:e2e`.
 
 ### 13.2 `terraform.yml` — em PR e push que alterem `infra/terraform/**`
 
@@ -753,7 +753,7 @@ Cada fase termina com testes passando e commit. Não avançar sem o critério de
 
 | Fase | Entrega | Critério de aceite |
 |------|---------|--------------------|
-| 0 | Scaffold do monorepo: pnpm + turbo, tsconfig/eslint/prettier compartilhados, `packages/shared` vazio, README inicial, `.gitignore`, `.editorconfig` | `pnpm install && pnpm lint && pnpm typecheck` passam |
+| 0 | Scaffold do monorepo: npm workspaces + turbo, tsconfig/eslint/prettier compartilhados, `packages/shared` vazio, README inicial, `.gitignore`, `.editorconfig` | `npm install && npm run lint && npm run typecheck` passam |
 | 1 | Infra local: `docker-compose.yml` com postgres, redis, localstack + `init-aws.sh`, mailpit, prometheus, grafana; `init.sql` | `docker compose up -d --wait` sobe tudo healthy; `aws --endpoint-url http://localhost:4566 sqs list-queues` mostra as 8 filas; publicar no tópico com `eventType=video.uploaded` entrega **só** na fila de processamento; `aws s3 cp` de um arquivo em `videos/...` gera mensagem em `fiapx-video-uploads` |
 | 2 | `@fiapx/shared`: logger, http (errors, requestId), auth middleware, eventos zod, factories AWS, `SnsEventPublisher`, `SqsConsumer`, métricas | Testes unitários do shared; integração publish SNS → consume SQS com LocalStack (incluindo retry por visibility e ida para DLQ) |
 | 3 | `auth-service` completo + Dockerfile + OpenAPI | register/login/me funcionando via gateway; testes unit + integração; cobertura ≥ 80% |
@@ -765,7 +765,7 @@ Cada fase termina com testes passando e commit. Não avançar sem o critério de
 | 9 | Terraform: bootstrap (state + OIDC), módulos (incluindo `ecr`, `ecs-*`, `alb` interno e `api-gateway`), `envs/dev` | `terraform plan` limpo; `apply` cria tudo; `init.sql` aplicado no RDS; `curl $API_URL/auth/login` responde pelo API Gateway; ALB não é acessível da internet |
 | 10 | CI/CD: `ci.yml`, `terraform.yml`, `cd.yml`, dependabot, PR template | PR roda CI verde e plan do Terraform; merge em `main` publica no ECR, atualiza o ECS e o smoke test passa na URL do API Gateway |
 | 11 | Observabilidade AWS: dashboard e alarmes CloudWatch, auto scaling do worker | Upload em lote faz o número de tasks do worker subir e depois descer |
-| 12 | Testes E2E + (opcional) k6 | `pnpm test:e2e` passa contra o compose e contra o ALB |
+| 12 | Testes E2E + (opcional) k6 | `npm run test:e2e` passa contra o compose e contra o ALB |
 | 13 | Documentação final: `docs/architecture.md` (contexto, C4, sequências, decisões, trade-offs, como escalar, custos estimados), ADRs, README (como rodar local e na AWS, URLs, credenciais de dev, como destruir a infra) | Revisão do checklist da seção 2.3 |
 
 ---
